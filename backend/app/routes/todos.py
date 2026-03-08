@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from .. import crud, schemas
 
-router = APIRouter()
+router = APIRouter(prefix="/api")
 
 @router.post("/todos", response_model=schemas.TodoResponse)
 def create_todo(todo: schemas.TodoCreate, db: Session = Depends(get_db)):
