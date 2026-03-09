@@ -75,11 +75,11 @@ export default function ClientPage() {
             placeholder="Enter a task"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="flex-1 px-4 py-2 rounded-md bg-neutral-800 border border-neutral-700"
+            className="flex-1 px-4 py-2 rounded-md bg-neutral-800 border border-neutral-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200"
           />
           <button
             onClick={handleCreate}
-            className="px-4 py-2 bg-blue-600 rounded-md hover:bg-blue-700"
+            className="px-6 py-2 bg-blue-600 rounded-md hover:bg-blue-700 transition duration-200"
           >
             Add
           </button>
@@ -87,7 +87,9 @@ export default function ClientPage() {
 
         <div className="bg-neutral-800 rounded-md p-4 h-72 overflow-y-auto border border-neutral-700">
           {todos.length === 0 && (
-            <p className="text-neutral-400 text-center">No tasks yet</p>
+            <p className="text-neutral-400 text-center mt-10">
+              No tasks yet. Add your first task above.
+            </p>
           )}
 
           {todos.map((todo) => (
@@ -102,30 +104,30 @@ export default function ClientPage() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") handleUpdate(todo.id);
                   }}
-                  className="flex-1 px-2 py-1 mr-3 rounded bg-neutral-700 border border-neutral-600"
+                  className="flex-1 px-2 py-1 mr-3 rounded bg-neutral-700 border border-neutral-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200"
                 />
               ) : (
-                <span>{todo.title}</span>
+                <span className="ml-3">{todo.title}</span>
               )}
               <div className="flex gap-3">
                 {editingId === todo.id ? (
                   <button
                     onClick={() => handleUpdate(todo.id)}
-                    className="px-3 py-1 bg-green-600 rounded hover:bg-green-700 text-white"
+                    className="px-4 py-1 bg-green-600 rounded hover:bg-green-700 text-white transition duration-200"
                   >
                     Save
                   </button>
                 ) : (
                   <button
                     onClick={() => startEdit(todo)}
-                    className="px-3 py-1 bg-blue-600 rounded hover:bg-blue-700 text-white"
+                    className="px-4 py-1 bg-blue-600 rounded hover:bg-blue-700 text-white transition duration-200"
                   >
                     Edit
                   </button>
                 )}
                 <button
                   onClick={() => handleDelete(todo.id)}
-                  className="px-3 py-1 bg-red-600 rounded hover:bg-red-700 text-white"
+                  className="px-4 py-1 bg-red-600 rounded hover:bg-red-700 text-white transition duration-200"
                 >
                   Delete
                 </button>
