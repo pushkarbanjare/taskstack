@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Todo } from "@/types/todo";
-import { getTodos } from "@/lib/api";
+import { getTodos, createTodo, deleteTodo, updateTodo } from "@/lib/api";
 
 export default function ClientPage() {
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -10,7 +10,7 @@ export default function ClientPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingText, setEditingText] = useState("");
 
-  // get todo
+  // get todos
   useEffect(() => {
     async function loadTodos() {
       const data = await getTodos();
@@ -23,23 +23,15 @@ export default function ClientPage() {
   async function handleCreate() {
     if (!title.trim()) return;
 
-    const res = await fetch("http://127.0.0.1:8000/api/todos", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ title }),
-    });
-    const newTodo = await res.json();
+    const newTodo = await createTodo(title);
+    if(!newTodo) return;
     setTodos((prev) => [...prev, newTodo]);
     setTitle("");
   }
 
   // delete todo
   async function handleDelete(id: number) {
-    await fetch(`http://127.0.0.1:8000/api/todos/${id}`, {
-      method: "DELETE",
-    });
+    await deleteTodo(id);
     setTodos((prev) => prev.filter((todo) => todo.id !== id));
   }
 
@@ -48,16 +40,9 @@ export default function ClientPage() {
     setEditingId(todo.id);
     setEditingText(todo.title);
   }
-  async function handleUpdate(id: number) {
-    const res = await fetch(`http://127.0.0.1:8000/api/todos/${id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ title: editingText }),
-    });
 
-    const updated = await res.json();
+  async function handleUpdate(id: number) {
+    const updated = await updateTodo(id, editingText);
 
     setTodos((prev) => prev.map((todo) => (todo.id === id ? updated : todo)));
 
@@ -69,6 +54,7 @@ export default function ClientPage() {
     <main className="min-h-screen flex justify-center items-center px-4">
       <div className="w-full max-w-xl bg-neutral-900 p-6 rounded-lg shadow-lg">
         <h1 className="text-3xl font-bold mb-6 text-center">TaskStack</h1>
+
         <div className="flex gap-3 mb-6">
           <input
             type="text"
@@ -77,6 +63,7 @@ export default function ClientPage() {
             onChange={(e) => setTitle(e.target.value)}
             className="flex-1 px-4 py-2 rounded-md bg-neutral-800 border border-neutral-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200"
           />
+
           <button
             onClick={handleCreate}
             className="px-6 py-2 bg-blue-600 rounded-md hover:bg-blue-700 transition duration-200"
@@ -92,7 +79,7 @@ export default function ClientPage() {
             </p>
           )}
 
-          {todos.map((todo) => (
+          {Array.isArray(todos) && todos.map((todo) => (
             <div
               key={todo.id}
               className="flex justify-between items-center py-2 border-b border-neutral-700"
@@ -109,6 +96,7 @@ export default function ClientPage() {
               ) : (
                 <span className="ml-3">{todo.title}</span>
               )}
+
               <div className="flex gap-3">
                 {editingId === todo.id ? (
                   <button
@@ -125,6 +113,7 @@ export default function ClientPage() {
                     Edit
                   </button>
                 )}
+
                 <button
                   onClick={() => handleDelete(todo.id)}
                   className="px-4 py-1 bg-red-600 rounded hover:bg-red-700 text-white transition duration-200"
