@@ -1,6 +1,6 @@
 # TaskStack
 
-A minimal full-stack todo application built with:
+TaskStack is a minimal full-stack todo application built with:
 
 - FastAPI
 - Next.js
